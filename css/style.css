@@ -140,3 +140,13 @@ input { font: inherit; font-size: 17px; padding: 11px 12px; border-radius: 10px;
 .toast.err { border: 1px solid var(--danger); }
 .thinking::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4) infinite; }
 @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+
+/* ——— Mise à jour et version ——— */
+#upd { position: fixed; z-index: 70; left: 0; right: 0; top: 0; padding: calc(var(--safe-top) + 6px) 6px 6px 14px;
+  display: flex; align-items: center; gap: 6px; background: var(--lt); color: #fff; font-size: 15px; box-shadow: 0 4px 14px #0007; }
+#upd[hidden] { display: none; }
+#upd .t { flex: 1; }
+#upd button { font: inherit; border: 0; border-radius: 9px; color: #fff; background: transparent; padding: 8px 10px; }
+#upd-go { font-weight: 650; background: #ffffff2e !important; padding: 8px 14px !important; }
+.ver { margin: 0; padding: 2px 0 6px; text-align: center; color: var(--muted); font-size: 13px; }
+.menu-ver { margin: 10px 0 0; text-align: center; color: var(--muted); font-size: 13px; }

@@ -44,6 +44,10 @@ node test/levels.mjs                # comparaison des niveaux
 - `js/ai.js` — générateur de coups (algorithme d’Appel & Jacobson) et niveaux
 - `js/net.js` — jeu en ligne PeerJS ; `js/vendor-peerjs.min.js` = PeerJS 1.5.5 (licence MIT)
 - `js/app.js` — interface (glisser-déposer ou toucher-poser, joker, échange, historique)
-- `sw.js` — cache hors ligne (incrémenter `VERSION` à chaque publication)
+- `sw.js` — cache hors ligne : en ligne, la page, le code et les styles sont toujours rechargés depuis le serveur ; le dictionnaire, PeerJS et les icônes viennent du cache.
+
+## Mises à jour
+
+À chaque publication, incrémenter le même numéro à trois endroits : `APP_VERSION` dans `js/app.js` (affichée en bas de l’accueil et dans le menu de partie), `VERSION` dans `sw.js` et `version.json`. Le jeu lit `version.json` au démarrage, à chaque retour dans l’app et toutes les 30 minutes ; si le numéro publié est plus récent, un bandeau propose de mettre à jour (la partie en cours est sauvegardée avant le rechargement).
 
 « Scrabble » est une marque déposée de Hasbro et Mattel ; ce projet personnel n’y est pas affilié.

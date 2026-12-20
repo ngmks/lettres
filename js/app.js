@@ -5,6 +5,10 @@ import { createGame, applyAction, viewFor, resign } from './game.js';
 import { LEVELS } from './ai.js';
 import * as net from './net.js';
 
+// À chaque mise à jour du site, incrémenter APP_VERSION ici, VERSION dans sw.js et version.json.
+export const APP_VERSION = '3 · 20/12/2026';
+const VER_NUM = +APP_VERSION.split(' ')[0];
+
 const DICT_URL = new URL('../data/ods8.dawg', import.meta.url).href;
 const LS = { name: 'lettres.name', level: 'lettres.level', save: 'lettres.save', guest: 'lettres.guest' };
 const LEVEL_TXT = { 1: 'Mots courts, joue tranquille', 2: 'Bons coups, sans plus', 3: 'Cherche le meilleur score', 4: 'Score + gestion du tirage' };
@@ -628,7 +632,7 @@ function showMenu() {
   if (S.view && !S.view.over) buttons.push({ label: 'Abandonner la partie', cls: 'danger', onClick: confirmResign });
   buttons.push({ label: 'Retour à l’accueil', onClick: goHome });
   buttons.push({ label: 'Fermer', cls: 'ghost' });
-  modal('Menu', S.mode === 'ai' ? '<p class="hint">La partie est sauvegardée automatiquement sur cet appareil.</p>' : '', buttons);
+  modal('Menu', (S.mode === 'ai' ? '<p class="hint">La partie est sauvegardée automatiquement sur cet appareil.</p>' : '') + `<p class="menu-ver">Version ${APP_VERSION}</p>`, buttons);
 }
 function confirmResign() {
   modal('Abandonner ?', '<p>La victoire sera donnée à votre adversaire.</p>', [
@@ -692,9 +696,32 @@ function dictTool() {
   setTimeout(() => inp.focus(), 50);
 }
 
+// ——— Mise à jour : version.json (sur le serveur) donne le numéro publié ; s'il est plus récent, un bandeau propose de recharger ———
+let lastCheck = 0, dismissed = 0;
+async function checkUpdate(force) {
+  if (!navigator.onLine || (!force && Date.now() - lastCheck < 60000)) return;
+  lastCheck = Date.now();
+  try {
+    const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) return;
+    const v = +(await r.json()).version;
+    if (v > VER_NUM && v !== dismissed) { $('upd').dataset.v = v; $('upd').hidden = false; }
+  } catch { /* hors ligne */ }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+setInterval(() => { if (document.visibilityState === 'visible') checkUpdate(); }, 30 * 60 * 1000);
+$('upd-go').addEventListener('click', async () => {
+  saveSession();
+  $('upd-go').disabled = true; $('upd-go').textContent = 'Mise à jour…';
+  try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch { /* */ }
+  location.reload();
+});
+$('upd-x').addEventListener('click', () => { dismissed = +$('upd').dataset.v; $('upd').hidden = true; });
+$('ver').textContent = `Version ${APP_VERSION}`;
+
 // ——— Lancement ———
 initHome();
 setupDrag();
 setupActions();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+setTimeout(() => checkUpdate(true), 3000);
 window.addEventListener('beforeunload', () => saveSession());
