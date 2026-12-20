@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#17242a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lettres">
+  <title>Lettres — jeu de mots sur plateau</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Accueil -->
+  <section id="home" class="screen active">
+    <div class="home-inner">
+      <div class="logo" aria-hidden="true">
+        <span class="t">L<sub>1</sub></span><span class="t">E<sub>1</sub></span><span class="t">T<sub>1</sub></span><span class="t">T<sub>1</sub></span><span class="t">R<sub>1</sub></span><span class="t">E<sub>1</sub></span><span class="t">S<sub>1</sub></span>
+      </div>
+      <p class="tagline">Le jeu de mots sur plateau, dictionnaire ODS8.</p>
+
+      <label class="field">Ton prénom
+        <input id="playerName" maxlength="16" autocomplete="nickname" placeholder="Joueur">
+      </label>
+
+      <button id="btnResume" class="btn primary hidden">Reprendre la partie</button>
+
+      <div class="card">
+        <h2>Contre l’ordinateur</h2>
+        <div class="levels" id="levels" role="radiogroup" aria-label="Niveau"></div>
+        <button id="btnVsAi" class="btn primary">Jouer</button>
+      </div>
+
+      <div class="card">
+        <h2>En ligne, à deux</h2>
+        <button id="btnHost" class="btn">Créer une partie</button>
+        <div class="join-row">
+          <input id="joinCode" maxlength="6" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code de la partie">
+          <button id="btnJoin" class="btn">Rejoindre</button>
+        </div>
+        <p class="hint">Les deux joueurs doivent avoir l’application ouverte en même temps.</p>
+      </div>
+
+      <button id="btnDict" class="btn ghost">Vérifier un mot</button>
+      <p class="foot">Hors ligne contre l’ordinateur · <a href="https://github.com/ngmks/lettres" target="_blank" rel="noopener">code source</a></p>
+    </div>
+  </section>
+
+  <!-- Partie -->
+  <section id="game" class="screen">
+    <header class="topbar">
+      <button id="btnMenu" class="icon-btn" aria-label="Menu">☰</button>
+      <div class="scores" id="scores"></div>
+      <button id="btnHistory" class="icon-btn" aria-label="Historique des coups">🕘</button>
+    </header>
+    <div class="infobar"><span id="bagInfo"></span><span id="netInfo"></span></div>
+    <div class="board-wrap"><div id="board" class="board" aria-label="Plateau"></div></div>
+    <div id="status" class="status" aria-live="polite"></div>
+    <div id="rack" class="rack" aria-label="Chevalet"></div>
+    <div class="actions">
+      <button id="btnRecall" class="btn small">Mélanger</button>
+      <button id="btnExchange" class="btn small">Échanger</button>
+      <button id="btnPass" class="btn small">Passer</button>
+      <button id="btnPlay" class="btn small primary">Jouer</button>
+    </div>
+  </section>
+
+  <!-- Fenêtre modale générique -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <h3 id="modalTitle"></h3>
+      <div id="modalBody"></div>
+      <div id="modalButtons" class="modal-buttons"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
