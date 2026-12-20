@@ -457,59 +457,105 @@ function setupDrag() {
       const t = rack.find(x => x.id === drag.id);
       const g = document.createElement('div'); g.className = 'drag-ghost';
       const p = drag.fromCell != null ? placed.get(drag.fromCell) : null;
-      g.textContent = p ? p.l : t.l;
+      drag.letter = p ? p.l : t.l;
+      g.textContent = drag.letter;
       document.body.appendChild(g); drag.ghost = g;
       drag.src?.classList.add('ghost-src');
+      // au doigt, la lettre est soulevée au-dessus du doigt pour rester visible ; à la souris, pas de décalage
+      drag.lift = e.pointerType === 'mouse' ? 0 : 64;
     }
-    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
-    cells.forEach(c => c.classList.remove('drop'));
-    const c = dropCell(e); if (c != null) cells[c].classList.add('drop');
+    moveGhost(e);
   });
   const end = e => {
     if (!drag || e.pointerId !== drag.pid) return;
     const d = drag; drag = null;
     d.ghost?.remove(); d.src?.classList.remove('ghost-src');
-    cells.forEach(c => c.classList.remove('drop'));
+    setTarget(null);
     if (!d.moved) { // appui simple
       if (d.fromCell != null) { unplace(d.fromCell); suppressClick = true; setTimeout(() => { suppressClick = false; }, 400); }
       else { selected = selected === d.id ? null : d.id; render(); }
       return;
     }
     if (e.type === 'pointercancel') { render(); return; }
-    const c = dropCell(e);
+    // on dépose exactement sur la case surlignée pendant le glissement
+    const c = d.target;
     if (c != null) {
       if (d.fromCell != null) { const p = placed.get(d.fromCell); placed.delete(d.fromCell); placed.set(c, p); render(); }
       else placeTile(d.id, c);
       return;
     }
     const overRack = document.elementFromPoint(e.clientX, e.clientY)?.closest('#rack');
-    if (overRack) {
+    if (overRack || d.fromCell == null) {
       if (d.fromCell != null) placed.delete(d.fromCell);
-      // réordonne le chevalet selon la position du doigt
-      const tiles = [...$('rack').children];
-      const k = rack.findIndex(x => x.id === d.id);
-      const [t] = rack.splice(k, 1);
-      let pos = rack.length;
-      for (let j = 0, n = 0; j < tiles.length; j++) {
-        if (+tiles[j].dataset.id === d.id) continue;
-        const r = tiles[j].getBoundingClientRect();
-        if (e.clientX < r.left + r.width / 2) { pos = n; break; }
-        n++;
+      if (overRack) {
+        // réordonne le chevalet selon la position du doigt
+        const tiles = [...$('rack').children];
+        const k = rack.findIndex(x => x.id === d.id);
+        const [t] = rack.splice(k, 1);
+        let pos = rack.length;
+        for (let j = 0, n = 0; j < tiles.length; j++) {
+          if (+tiles[j].dataset.id === d.id) continue;
+          const r = tiles[j].getBoundingClientRect();
+          if (e.clientX < r.left + r.width / 2) { pos = n; break; }
+          n++;
+        }
+        rack.splice(pos, 0, t);
       }
-      rack.splice(pos, 0, t);
     }
     render();
   };
   window.addEventListener('pointerup', end);
   window.addEventListener('pointercancel', end);
 }
-function dropCell(e) {
-  if (!myTurn() || !S.view) return null;
-  const el = document.elementFromPoint(e.clientX, e.clientY);
-  const c = el?.closest('.cell'); if (!c) return null;
-  const i = +c.dataset.i;
-  if (S.view.board[i] || (placed.has(i) && placed.get(i).id !== drag?.id)) return null;
-  return i;
+
+// Case visée : calculée sur la grille à partir du point situé sous la lettre soulevée
+function cellAt(x, y) {
+  const r = $('board').getBoundingClientRect();
+  if (x < r.left || x >= r.right || y < r.top || y >= r.bottom) return null;
+  const col = Math.min(N - 1, Math.floor((x - r.left) / (r.width / N)));
+  const row = Math.min(N - 1, Math.floor((y - r.top) / (r.height / N)));
+  return row * N + col;
+}
+function canDrop(i) {
+  if (i == null || !myTurn() || !S.view) return false;
+  return !S.view.board[i] && !(placed.has(i) && placed.get(i).id !== drag?.id);
+}
+let axisCells = [];
+function setTarget(i, blocked = false) {
+  cells.forEach(c => c.classList.remove('drop', 'blocked'));
+  axisCells.forEach(c => c.classList.remove('axis'));
+  axisCells = [];
+  if (i == null) return;
+  const row = Math.floor(i / N), col = i % N;
+  for (let k = 0; k < N; k++) { axisCells.push(cells[row * N + k], cells[k * N + col]); }
+  axisCells.forEach(c => c.classList.add('axis'));
+  cells[i].classList.add(blocked ? 'blocked' : 'drop');
+}
+function moveGhost(e) {
+  const g = drag.ghost;
+  const x = e.clientX, y = e.clientY - drag.lift;
+  const onBoard = myTurn() ? cellAt(x, y) : null;
+  const ok = canDrop(onBoard);
+  if (onBoard !== drag.hover) {
+    drag.hover = onBoard;
+    if (ok && navigator.vibrate) try { navigator.vibrate(8); } catch { /* */ }
+  }
+  drag.target = ok ? onBoard : null;
+  setTarget(onBoard, onBoard != null && !ok);
+  if (ok) {
+    // la lettre se cale dans la case visée : ce qu'on voit est l'endroit où elle sera posée
+    const r = cells[onBoard].getBoundingClientRect();
+    const size = Math.max(r.width * 1.35, 30);
+    g.classList.add('snap');
+    g.style.width = g.style.height = size + 'px';
+    g.style.fontSize = size * 0.62 + 'px';
+    g.style.left = r.left + r.width / 2 + 'px';
+    g.style.top = r.top + r.height / 2 + 'px';
+  } else {
+    g.classList.remove('snap');
+    g.style.width = g.style.height = g.style.fontSize = '';
+    g.style.left = x + 'px'; g.style.top = y + 'px';
+  }
 }
 
 // ——— Actions ———

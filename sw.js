@@ -1,5 +1,5 @@
 // Service worker : jeu hors ligne contre l'ordinateur
-const VERSION = 'lettres-v1';
+const VERSION = 'lettres-v2';
 const ASSETS = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/app.js', 'js/dawg.js', 'js/rules.js', 'js/game.js', 'js/ai.js', 'js/ai-worker.js', 'js/net.js', 'js/vendor-peerjs.min.js',
